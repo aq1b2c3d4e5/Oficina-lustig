@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="darkreader-lock">
+  <title>Oficina Lustig&amp;Sons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Caveat:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/oficina.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <span class="marca-logo" aria-hidden="true">L&amp;S</span>
+    <div><strong id="empresa">Lustig&amp;Sons</strong><span>Oficina virtual</span></div>
+  </div>
+  <p class="barra-estado" id="barra-estado"></p>
+  <div class="barra-acciones">
+    <button class="btn btn-sec" id="btn-tareas">Tareas</button>
+    <button class="btn" id="btn-tablero">Abrir tablero</button>
+  </div>
+</header>
+
+<main class="escenario">
+  <div class="escena-wrap" id="escena-wrap">
+    <canvas id="escena3d" aria-label="Oficina en 3D con el equipo de agentes. Usa la lista El equipo para navegar con teclado."></canvas>
+    <div class="capa-etiquetas" id="etiquetas"></div>
+    <p class="ayuda3d">Arrastra para girar · rueda para acercar · clic en un agente, la pizarra o el corcho</p>
+    <p class="sin-3d-texto">Tu navegador no puede mostrar la oficina en 3D. Usa la lista del equipo de abajo.</p>
+  </div>
+  <section class="equipo" aria-labelledby="equipo-titulo">
+    <h2 id="equipo-titulo">El equipo</h2>
+    <ul class="equipo-lista" id="equipo-lista"></ul>
+  </section>
+</main>
+
+<!-- chat con un agente -->
+<aside class="chat" id="chat" hidden role="dialog" aria-modal="false" aria-labelledby="chat-nombre">
+  <header class="chat-cab">
+    <span class="chat-avatar" id="chat-avatar"></span>
+    <div class="chat-quien">
+      <h2 id="chat-nombre"></h2>
+      <p id="chat-rol"></p>
+    </div>
+    <button class="cerrar" id="chat-cerrar" aria-label="Cerrar conversación">×</button>
+  </header>
+  <details class="chat-habilidades">
+    <summary>Qué sabe hacer</summary>
+    <p id="chat-descripcion"></p>
+    <ul id="chat-habilidades"></ul>
+  </details>
+  <nav class="chat-tabs" role="tablist">
+    <button role="tab" data-tab="conversacion" class="on">Conversación</button>
+    <button role="tab" data-tab="tareas">Tareas</button>
+    <button role="tab" data-tab="mensajes" id="tab-mensajes" hidden>Mensajes</button>
+  </nav>
+  <p class="modo-basico" id="modo-basico" hidden>Modo básico: responde con datos, pero sin redactar ni razonar. Agrega <code>ANTHROPIC_API_KEY</code> en <code>.env</code> para activar a los agentes completos.</p>
+  <div class="chat-cuerpo" id="panel-conversacion">
+    <ol class="mensajes" id="mensajes" aria-live="polite"></ol>
+  </div>
+  <div class="chat-cuerpo" id="panel-tareas" hidden><ol class="lista-tareas" id="lista-tareas"></ol></div>
+  <div class="chat-cuerpo" id="panel-mensajes" hidden><ol class="lista-canal" id="lista-canal"></ol></div>
+  <form class="chat-form" id="chat-form">
+    <div class="sugerencias" id="sugerencias"></div>
+    <label class="sr" for="chat-texto">Mensaje</label>
+    <textarea id="chat-texto" rows="2" placeholder="Escribe una pregunta o una tarea…"></textarea>
+    <div class="chat-botones">
+      <button type="button" class="btn btn-sec" id="btn-encargar" title="El agente la hace en segundo plano y te avisa al terminar">Encargar como tarea</button>
+      <button type="submit" class="btn" id="btn-enviar">Enviar</button>
+    </div>
+  </form>
+</aside>
+
+<!-- tablero (dashboard) -->
+<div class="tablero" id="tablero" hidden role="dialog" aria-modal="true" aria-label="Tablero con gráficos">
+  <div class="tablero-cab">
+    <strong>Tablero de la oficina</strong>
+    <button class="cerrar" id="tablero-cerrar" aria-label="Volver a la oficina">×</button>
+  </div>
+  <iframe id="tablero-frame" title="Tablero con gráficos"></iframe>
+</div>
+
+<!-- todas las tareas -->
+<div class="modal" id="modal-tareas" hidden role="dialog" aria-modal="true" aria-labelledby="modal-tareas-titulo">
+  <div class="modal-caja">
+    <header><h2 id="modal-tareas-titulo">Tareas de la oficina</h2><button class="cerrar" data-cerrar aria-label="Cerrar">×</button></header>
+    <ol class="lista-tareas" id="todas-tareas"></ol>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script src="/static/oficina.js"></script>
+<script type="module" src="/static/oficina3d.js"></script>
+</body>
+</html>

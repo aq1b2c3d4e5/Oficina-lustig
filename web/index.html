@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="darkreader-lock">
+  <title>Oficina Lustig&amp;Sons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="marca">
+      <span class="marca-logo" aria-hidden="true">L&amp;S</span>
+      <div>
+        <strong id="empresa">Lustig&amp;Sons</strong>
+        <span>Oficina virtual</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Secciones">
+      <button class="nav-item activo" data-vista="resumen">Resumen del día</button>
+      <button class="nav-item" data-vista="bandeja">Bandeja <span class="nav-num" id="nav-abiertos"></span></button>
+      <button class="nav-item" data-vista="informes">Informes</button>
+      <button class="nav-item" data-vista="config">Conexiones</button>
+    </nav>
+    <div class="side-pie">
+      <div id="modo" class="modo"></div>
+      <button class="btn btn-sec" id="btn-sync">Revisar correo ahora</button>
+      <small id="ultima-sync"></small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ================= RESUMEN ================= -->
+    <section class="vista" id="vista-resumen">
+      <header class="cabecera">
+        <div>
+          <h1 id="saludo">Buenos días</h1>
+          <p class="sub" id="fecha-hoy"></p>
+        </div>
+        <button class="btn" id="btn-informe">Generar informe ahora</button>
+      </header>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="dia">
+        <article class="parte" aria-labelledby="parte-titulo">
+          <div class="parte-cab">
+            <h2 id="parte-titulo">Parte del día</h2>
+            <span id="parte-hora" class="parte-hora"></span>
+          </div>
+          <div class="parte-cuerpo md" id="parte-cuerpo"><p class="vacio">Preparando el primer informe…</p></div>
+        </article>
+
+        <section class="cola" aria-labelledby="cola-titulo">
+          <div class="bloque-cab">
+            <h2 id="cola-titulo">Atender ahora</h2>
+            <button class="link" data-ir="bandeja" data-filtro="vencidos">Ver vencidos</button>
+          </div>
+          <ol class="cola-lista" id="cola"></ol>
+        </section>
+      </div>
+
+      <div class="graficos">
+        <figure class="grafico ancho">
+          <figcaption><h3>Correos recibidos por día</h3><span>Últimos 14 días, por tipo</span></figcaption>
+          <div class="lienzo alto"><canvas id="g-volumen" aria-label="Correos recibidos por día y por tipo"></canvas></div>
+          <div class="leyenda" id="leyenda-volumen"></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption><h3>Abiertos por tipo</h3><span>Sin responder o esperando información</span></figcaption>
+          <div class="lienzo"><canvas id="g-categoria" aria-label="Correos abiertos por tipo"></canvas></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption><h3>Antigüedad de lo sin responder</h3><span>Cuánto llevan esperando</span></figcaption>
+          <div class="lienzo"><canvas id="g-antiguedad" aria-label="Antigüedad de correos sin responder"></canvas></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption><h3>Tiempo medio de respuesta</h3><span>Horas hasta la primera respuesta</span></figcaption>
+          <div class="lienzo"><canvas id="g-tiempo" aria-label="Tiempo medio de respuesta por tipo"></canvas></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption><h3>Quién espera respuesta</h3><span>Remitentes con más correos abiertos</span></figcaption>
+          <ul class="ranking" id="ranking"></ul>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= BANDEJA ================= -->
+    <section class="vista" id="vista-bandeja" hidden>
+      <header class="cabecera">
+        <div>
+          <h1>Bandeja analizada</h1>
+          <p class="sub">Cada correo clasificado, con lo que falta y qué hacer.</p>
+        </div>
+      </header>
+      <div class="filtros" role="toolbar" aria-label="Filtros">
+        <div class="segmento" id="f-estado">
+          <button data-v="abiertos" class="on">Abiertos</button>
+          <button data-v="vencidos">Vencidos</button>
+          <button data-v="pendiente">Sin responder</button>
+          <button data-v="esperando_info">Esperando info</button>
+          <button data-v="">Todos</button>
+        </div>
+        <label class="select">
+          <span class="sr">Tipo</span>
+          <select id="f-categoria">
+            <option value="">Todos los tipos</option>
+            <option value="cliente">Clientes</option>
+            <option value="proveedor">Proveedores</option>
+            <option value="trabajador">Trabajadores</option>
+            <option value="incidencia">Incidencias</option>
+            <option value="otro">Otros</option>
+          </select>
+        </label>
+        <input type="search" id="f-buscar" placeholder="Buscar remitente o asunto" aria-label="Buscar">
+      </div>
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead><tr>
+            <th scope="col">Remitente</th><th scope="col">Asunto</th><th scope="col">Tipo</th>
+            <th scope="col" class="num">Espera</th><th scope="col">Estado</th>
+          </tr></thead>
+          <tbody id="tabla-correos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= INFORMES ================= -->
+    <section class="vista" id="vista-informes" hidden>
+      <header class="cabecera">
+        <div>
+          <h1>Informes</h1>
+          <p class="sub" id="horarios-informe"></p>
+        </div>
+        <button class="btn" id="btn-informe-2">Generar informe ahora</button>
+      </header>
+      <div class="informes">
+        <ul class="informes-lista" id="informes-lista"></ul>
+        <article class="parte md" id="informe-detalle"></article>
+      </div>
+    </section>
+
+    <!-- ================= CONFIG ================= -->
+    <section class="vista" id="vista-config" hidden>
+      <header class="cabecera">
+        <div>
+          <h1>Conexiones</h1>
+          <p class="sub">Qué está conectado y cómo terminar la configuración.</p>
+        </div>
+      </header>
+      <div class="conexiones" id="conexiones"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Detalle de correo -->
+<div class="velo" id="velo" hidden></div>
+<aside class="panel" id="panel" hidden aria-labelledby="panel-asunto" role="dialog" aria-modal="true">
+  <button class="cerrar" id="panel-cerrar" aria-label="Cerrar detalle">×</button>
+  <div id="panel-contenido"></div>
+</aside>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
